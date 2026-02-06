@@ -434,7 +434,7 @@ export class DialogEnergyGridSettings
         <ha-button
           appearance="plain"
           @click=${this.closeDialog}
-          slot="primaryAction"
+          slot="secondaryAction"
         >
           ${this.hass.localize("ui.common.cancel")}
         </ha-button>
