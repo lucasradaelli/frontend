@@ -19,6 +19,7 @@ import {
   emptyGridSourceEnergyPreference,
   energyStatisticHelpUrl,
 } from "../../../../data/energy";
+import { isExternalStatistic } from "../../../../data/recorder";
 import { getSensorDeviceClassConvertibleUnits } from "../../../../data/sensor";
 import type { HassDialog } from "../../../../dialogs/make-dialog-manager";
 import { haStyle, haStyleDialog } from "../../../../resources/styles";
@@ -155,6 +156,14 @@ export class DialogEnergyGridSettings
 
     const hasExport = !!this._source.stat_energy_to;
 
+    // External statistics (from integrations) cannot use entity/number cost tracking
+    const externalImportSource =
+      this._source.stat_energy_from &&
+      isExternalStatistic(this._source.stat_energy_from);
+    const externalExportSource =
+      this._source.stat_energy_to &&
+      isExternalStatistic(this._source.stat_energy_to);
+
     return html`
       <ha-dialog
         open
@@ -250,6 +259,7 @@ export class DialogEnergyGridSettings
             value="entity"
             name="importCostType"
             .checked=${this._importCostType === "entity"}
+            .disabled=${externalImportSource}
             @change=${this._handleImportCostTypeChanged}
           ></ha-radio>
         </ha-formfield>
@@ -262,6 +272,7 @@ export class DialogEnergyGridSettings
             value="number"
             name="importCostType"
             .checked=${this._importCostType === "number"}
+            .disabled=${externalImportSource}
             @change=${this._handleImportCostTypeChanged}
           ></ha-radio>
         </ha-formfield>
@@ -351,6 +362,7 @@ export class DialogEnergyGridSettings
                   value="entity"
                   name="exportCostType"
                   .checked=${this._exportCostType === "entity"}
+                  .disabled=${externalExportSource}
                   @change=${this._handleExportCostTypeChanged}
                 ></ha-radio>
               </ha-formfield>
@@ -363,6 +375,7 @@ export class DialogEnergyGridSettings
                   value="number"
                   name="exportCostType"
                   .checked=${this._exportCostType === "number"}
+                  .disabled=${externalExportSource}
                   @change=${this._handleExportCostTypeChanged}
                 ></ha-radio>
               </ha-formfield>
@@ -461,6 +474,19 @@ export class DialogEnergyGridSettings
 
   private _statisticFromChanged(ev: ValueChangedEvent<string>) {
     this._source = { ...this._source!, stat_energy_from: ev.detail.value };
+    // Reset cost type if switching to external statistic with incompatible cost type
+    if (
+      ev.detail.value &&
+      isExternalStatistic(ev.detail.value) &&
+      (this._importCostType === "entity" || this._importCostType === "number")
+    ) {
+      this._importCostType = "no_cost";
+      this._source = {
+        ...this._source!,
+        entity_energy_price: null,
+        number_energy_price: null,
+      };
+    }
   }
 
   private _statisticToChanged(ev: ValueChangedEvent<string>) {
@@ -474,6 +500,17 @@ export class DialogEnergyGridSettings
       this._source = {
         ...this._source!,
         stat_compensation: null,
+        entity_energy_price_export: null,
+        number_energy_price_export: null,
+      };
+    } else if (
+      // Reset cost type if switching to external statistic with incompatible cost type
+      isExternalStatistic(ev.detail.value) &&
+      (this._exportCostType === "entity" || this._exportCostType === "number")
+    ) {
+      this._exportCostType = "no_cost";
+      this._source = {
+        ...this._source!,
         entity_energy_price_export: null,
         number_energy_price_export: null,
       };
