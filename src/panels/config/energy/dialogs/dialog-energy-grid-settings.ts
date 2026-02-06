@@ -211,6 +211,11 @@ export class DialogEnergyGridSettings
             "ui.panel.config.energy.grid.dialog.import_cost"
           )}
         </p>
+        <p class="section-description">
+          ${this.hass.localize(
+            "ui.panel.config.energy.grid.dialog.import_cost_para"
+          )}
+        </p>
 
         <ha-formfield
           .label=${this.hass.localize(
@@ -305,6 +310,11 @@ export class DialogEnergyGridSettings
               <p class="section-label">
                 ${this.hass.localize(
                   "ui.panel.config.energy.grid.dialog.export_compensation"
+                )}
+              </p>
+              <p class="section-description">
+                ${this.hass.localize(
+                  "ui.panel.config.energy.grid.dialog.export_compensation_para"
                 )}
               </p>
 
@@ -590,6 +600,12 @@ export class DialogEnergyGridSettings
         .section-label {
           margin-top: var(--ha-space-4);
           margin-bottom: var(--ha-space-2);
+        }
+        .section-description {
+          margin-top: 0;
+          margin-bottom: var(--ha-space-2);
+          color: var(--secondary-text-color);
+          font-size: 0.875em;
         }
       `,
     ];
